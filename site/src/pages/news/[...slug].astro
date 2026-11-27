@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CallToAction from '../../components/CallToAction.astro';
 import { render } from 'astro:content';
 import { publishedNews, newsDate } from '../../data/news';
+import { categorySlug } from '../../data/newsCategories';
 
 // Only published articles get a page at all. A draft's URL simply does not
 // exist until the frontmatter flips, so there is nothing to leak.
@@ -15,7 +16,7 @@ export async function getStaticPaths() {
 
 const { article } = Astro.props;
 const { Content } = await render(article);
-const { title, description, published, updated, tags, sources } = article.data;
+const { title, description, category, published, updated, tags, sources } = article.data;
 ---
 
 <BaseLayout title={`${title} - HarvTech`} description={description} ogType="article" published={published}>
@@ -31,6 +32,8 @@ const { title, description, published, updated, tags, sources } = article.data;
     </a>
 
     <p class="text-text-muted mb-3 text-xs font-semibold tracking-wider uppercase">
+      <a href={`/news/category/${categorySlug(category)}`} class="text-primary hover:underline">{category}</a>
+      <span aria-hidden="true"> &middot; </span>
       {newsDate(published)}
       {updated && <span> &middot; updated {newsDate(updated)}</span>}
     </p>

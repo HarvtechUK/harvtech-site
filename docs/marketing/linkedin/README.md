@@ -34,7 +34,7 @@ automatically.
 >
 > HarvTech is led by Alex Harvey: 25 years in IT, the last seven on Azure at Lloyd's of London market insurers.
 >
-> We post short pieces on Azure security news here and at harvtech.co.uk/news: what happened, who is affected and what to check.
+> We post news for people who run Azure in insurance here and at harvtech.co.uk/news: security, Azure changes, infrastructure as code, pricing and regulation. What happened, who is affected and what to do.
 >
 > Get in touch: enquiries@harvtech.co.uk
 

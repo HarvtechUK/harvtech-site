@@ -1,0 +1,73 @@
+---
+/**
+ * NewsList, the cards on /news and on each category page, with the row of
+ * category links above them.
+ *
+ * The category links only appear once articles exist in more than one
+ * category: a filter with a single choice is noise.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { newsDate } from '../data/news';
+import { newsCategories, categorySlug } from '../data/newsCategories';
+
+interface Props {
+  /** The articles to list, newest first. */
+  articles: CollectionEntry<'news'>[];
+  /** Every published article, to work out which categories have any. */
+  all: CollectionEntry<'news'>[];
+  /** The category this page is showing, or undefined on /news. */
+  active?: string;
+}
+
+const { articles, all, active } = Astro.props;
+const used = newsCategories.filter((c) => all.some((a) => a.data.category === c));
+const pill = 'rounded-full border px-3.5 py-1.5 text-sm font-medium transition';
+const on = 'border-primary/40 bg-bg-3 text-text-primary';
+const off = 'border-border-medium text-text-muted hover:text-text-primary hover:bg-bg-3/60';
+---
+
+{
+  used.length > 1 && (
+    <nav aria-label="News categories" class="mt-10 flex flex-wrap gap-2">
+      <a href="/news" class:list={[pill, active ? off : on]} aria-current={active ? undefined : 'page'}>
+        All
+      </a>
+      {used.map((c) => (
+        <a
+          href={`/news/category/${categorySlug(c)}`}
+          class:list={[pill, active === c ? on : off]}
+          aria-current={active === c ? 'page' : undefined}
+        >
+          {c}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+{
+  articles.length > 0 ? (
+    <div class:list={['max-w-3xl space-y-5', used.length > 1 ? 'mt-8' : 'mt-12']}>
+      {articles.map((a) => (
+        <a href={`/news/${a.id}`} class="card group block p-7 transition hover:border-primary/30">
+          <p class="text-text-muted mb-2 text-xs font-semibold tracking-wider uppercase">
+            <span class="text-primary">{a.data.category}</span>
+            <span aria-hidden="true"> &middot; </span>
+            {newsDate(a.data.published)}
+          </p>
+          <p class="title-card group-hover:text-primary mb-2 transition-colors">{a.data.title}</p>
+          <p class="body-muted text-sm">{a.data.description}</p>
+          {a.data.tags.length > 0 && (
+            <div class="mt-4 flex flex-wrap gap-2">
+              {a.data.tags.map((t) => (
+                <span class="badge-neutral">{t}</span>
+              ))}
+            </div>
+          )}
+        </a>
+      ))}
+    </div>
+  ) : (
+    <p class="body-muted mt-12">The first article is on its way.</p>
+  )
+}

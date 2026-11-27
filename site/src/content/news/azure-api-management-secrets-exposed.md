@@ -1,6 +1,7 @@
 ---
 title: "Azure API Management flaw: the hole is closed, but your secrets may already be out"
 description: "Norway's security authority has tied attacks on two energy firms to a flaw in Azure API Management. Microsoft has closed it. The work left for customers is rotating secrets and checking for misuse."
+category: "Security"
 published: 2026-11-25
 tags: ["API Management", "Secrets", "Incident"]
 sources:

@@ -156,7 +156,7 @@ const latestNews = (await publishedNews()).slice(0, 3);
           <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p class="eyebrow mb-4">News</p>
-              <h2 class="title-section">Azure security news, and what to do about it.</h2>
+              <h2 class="title-section">News for people who run Azure in insurance.</h2>
             </div>
             <a href="/news" class="btn-secondary text-sm">All news &rarr;</a>
           </div>
@@ -164,6 +164,8 @@ const latestNews = (await publishedNews()).slice(0, 3);
             {latestNews.map((a) => (
               <a href={`/news/${a.id}`} class="card group block p-7 transition hover:border-primary/30">
                 <p class="text-text-muted mb-2 text-xs font-semibold tracking-wider uppercase">
+                  <span class="text-primary">{a.data.category}</span>
+                  <span aria-hidden="true"> &middot; </span>
                   {newsDate(a.data.published)}
                 </p>
                 <p class="title-card group-hover:text-primary mb-2 transition-colors">{a.data.title}</p>

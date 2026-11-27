@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CallToAction from '../../../components/CallToAction.astro';
+import NewsList from '../../../components/NewsList.astro';
+import { publishedNews } from '../../../data/news';
+import { newsCategories, categoryBlurb, categorySlug } from '../../../data/newsCategories';
+
+// A page only for categories that have at least one published article, so
+// there is never an empty category page to land on.
+export async function getStaticPaths() {
+  const all = await publishedNews();
+  return newsCategories
+    .filter((c) => all.some((a) => a.data.category === c))
+    .map((c) => ({
+      params: { category: categorySlug(c) },
+      props: { category: c, all },
+    }));
+}
+
+const { category, all } = Astro.props;
+const articles = all.filter((a) => a.data.category === category);
+---
+
+<BaseLayout title={`${category} news - HarvTech`} description={categoryBlurb[category]}>
+  <section class="container-page pt-12 pb-20 md:pt-16">
+    <p class="eyebrow mb-4">News</p>
+    <h1 class="title-display hero-gradient mb-6 max-w-3xl leading-tight">
+      {category}
+    </h1>
+    <p class="body-muted max-w-2xl text-lg">{categoryBlurb[category]}</p>
+
+    <NewsList articles={articles} all={all} active={category} />
+  </section>
+
+  <CallToAction
+    title="Not sure what this means for your estate?"
+    body="The Azure Health Check reads your estate with read-only access and shows what is exposed, with evidence. Ask for a call and we will talk it through."
+    topic="health-check"
+  />
+</BaseLayout>
