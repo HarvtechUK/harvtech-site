@@ -1,14 +1,15 @@
 ---
 /**
  * NewsList, the cards on /news and on each category page, with the row of
- * category links above them.
+ * category links above them. Each card carries the article's cover art
+ * (src/lib/newsArt.ts) and its category in that category's colour.
  *
  * The category links only appear once articles exist in more than one
  * category: a filter with a single choice is noise.
  */
 import type { CollectionEntry } from 'astro:content';
 import { newsDate } from '../data/news';
-import { newsCategories, categorySlug } from '../data/newsCategories';
+import { newsCategories, categorySlug, categoryColour } from '../data/newsCategories';
 
 interface Props {
   /** The articles to list, newest first. */
@@ -21,7 +22,7 @@ interface Props {
 
 const { articles, all, active } = Astro.props;
 const used = newsCategories.filter((c) => all.some((a) => a.data.category === c));
-const pill = 'rounded-full border px-3.5 py-1.5 text-sm font-medium transition';
+const pill = 'inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition';
 const on = 'border-primary/40 bg-bg-3 text-text-primary';
 const off = 'border-border-medium text-text-muted hover:text-text-primary hover:bg-bg-3/60';
 ---
@@ -38,6 +39,7 @@ const off = 'border-border-medium text-text-muted hover:text-text-primary hover:
           class:list={[pill, active === c ? on : off]}
           aria-current={active === c ? 'page' : undefined}
         >
+          <span aria-hidden="true" class="h-2 w-2 rounded-full" style={`background: ${categoryColour[c]}`} />
           {c}
         </a>
       ))}
@@ -49,21 +51,32 @@ const off = 'border-border-medium text-text-muted hover:text-text-primary hover:
   articles.length > 0 ? (
     <div class:list={['max-w-3xl space-y-5', used.length > 1 ? 'mt-8' : 'mt-12']}>
       {articles.map((a) => (
-        <a href={`/news/${a.id}`} class="card group block p-7 transition hover:border-primary/30">
-          <p class="text-text-muted mb-2 text-xs font-semibold tracking-wider uppercase">
-            <span class="text-primary">{a.data.category}</span>
-            <span aria-hidden="true"> &middot; </span>
-            {newsDate(a.data.published)}
-          </p>
-          <p class="title-card group-hover:text-primary mb-2 transition-colors">{a.data.title}</p>
-          <p class="body-muted text-sm">{a.data.description}</p>
-          {a.data.tags.length > 0 && (
-            <div class="mt-4 flex flex-wrap gap-2">
-              {a.data.tags.map((t) => (
-                <span class="badge-neutral">{t}</span>
-              ))}
-            </div>
-          )}
+        <a href={`/news/${a.id}`} class="card group block overflow-hidden transition hover:border-primary/30 sm:flex">
+          <img
+            src={`/news/art/${a.id}.svg`}
+            alt=""
+            aria-hidden="true"
+            width="1200"
+            height="630"
+            loading="lazy"
+            class="h-32 w-full object-cover sm:h-auto sm:w-48 sm:flex-none sm:object-left"
+          />
+          <div class="p-7">
+            <p class="text-text-muted mb-2 text-xs font-semibold tracking-wider uppercase">
+              <span style={`color: ${categoryColour[a.data.category]}`}>{a.data.category}</span>
+              <span aria-hidden="true"> &middot; </span>
+              {newsDate(a.data.published)}
+            </p>
+            <p class="title-card group-hover:text-primary mb-2 transition-colors">{a.data.title}</p>
+            <p class="body-muted text-sm">{a.data.description}</p>
+            {a.data.tags.length > 0 && (
+              <div class="mt-4 flex flex-wrap gap-2">
+                {a.data.tags.map((t) => (
+                  <span class="badge-neutral">{t}</span>
+                ))}
+              </div>
+            )}
+          </div>
         </a>
       ))}
     </div>

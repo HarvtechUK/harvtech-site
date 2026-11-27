@@ -37,6 +37,24 @@ export const categoryBlurb: Record<NewsCategory, string> = {
   'Weekly round-up': "The week's changes worth knowing, in one read.",
 };
 
+/**
+ * One colour per category. It tints the category's label and filter pill,
+ * and is the main colour of the cover art drawn for each article
+ * (src/lib/newsArt.ts). All are bright enough to read on the black page.
+ * Insurance technology keeps the brand teal: it is the home ground.
+ */
+export const categoryColour: Record<NewsCategory, string> = {
+  Security: '#FF5D5D',
+  Azure: '#3B9EFF',
+  'Infrastructure as code': '#9B8CFF',
+  DevOps: '#FF9F43',
+  'Microsoft 365 and Surface': '#5ED36A',
+  AI: '#E36BFF',
+  FinOps: '#F7C948',
+  'Insurance technology': '#19C5BA',
+  'Weekly round-up': '#C8CCCE',
+};
+
 /** "Infrastructure as code" -> "infrastructure-as-code", for /news/category/<slug>. */
 export function categorySlug(category: string): string {
   return category
