@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CallToAction from '../../components/CallToAction.astro';
+import NewsPhoto from '../../components/NewsPhoto.astro';
 import { render } from 'astro:content';
-import { publishedNews, newsDate } from '../../data/news';
+import { publishedNews, newsDate, newsPhoto } from '../../data/news';
 import { categorySlug, categoryColour } from '../../data/newsCategories';
 
 // Only published articles get a page at all. A draft's URL simply does not
@@ -17,6 +18,8 @@ export async function getStaticPaths() {
 const { article } = Astro.props;
 const { Content } = await render(article);
 const { title, description, category, published, updated, tags, sources } = article.data;
+// Optional. An article without a photo opens straight into its text.
+const photo = await newsPhoto(article);
 ---
 
 <BaseLayout
@@ -68,6 +71,8 @@ const { title, description, category, published, updated, tags, sources } = arti
         </div>
       )
     }
+
+    {photo && <NewsPhoto photo={photo} class="mb-10 max-w-3xl" />}
 
     <article class="post-prose max-w-3xl" style={`--accent: ${categoryColour[category]}`}>
       <Content />
