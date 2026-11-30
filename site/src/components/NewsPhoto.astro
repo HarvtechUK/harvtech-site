@@ -1,0 +1,35 @@
+---
+/**
+ * NewsPhoto, the photograph at the head of a news article, with its credit.
+ *
+ * The photo and everything said about it come from the newsPhotos
+ * collection (src/content.config.ts). Every photo is cut to the same 16:9
+ * shape so articles line up, and the credit always shows: who took it, and
+ * where it came from.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  photo: CollectionEntry<'newsPhotos'>;
+  class?: string;
+}
+
+const { photo, class: className } = Astro.props;
+const { image, alt, credit, creditUrl, source, sourceUrl } = photo.data;
+const link = 'hover:text-text-primary underline underline-offset-2 transition-colors';
+---
+
+<figure class={className}>
+  <Image
+    src={image}
+    alt={alt}
+    widths={[480, 800, 1200, 1600]}
+    sizes="(min-width: 48rem) 48rem, 100vw"
+    loading="eager"
+    class="border-border-faintest aspect-video w-full rounded-2xl border object-cover"
+  />
+  <figcaption class="text-text-muted mt-2.5 text-xs">
+    Photo: <a href={creditUrl} rel="noopener" class={link}>{credit}</a> on <a href={sourceUrl} rel="noopener" class={link}>{source}</a>
+  </figcaption>
+</figure>

@@ -1,8 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CallToAction from '../../components/CallToAction.astro';
+import NewsPhoto from '../../components/NewsPhoto.astro';
 import { render } from 'astro:content';
-import { publishedNews, newsDate } from '../../data/news';
+import { publishedNews, newsDate, newsPhoto } from '../../data/news';
+import { categorySlug, categoryColour } from '../../data/newsCategories';
 
 // Only published articles get a page at all. A draft's URL simply does not
 // exist until the frontmatter flips, so there is nothing to leak.
@@ -15,11 +17,31 @@ export async function getStaticPaths() {
 
 const { article } = Astro.props;
 const { Content } = await render(article);
-const { title, description, published, updated, tags, sources } = article.data;
+const { title, description, category, published, updated, tags, sources } = article.data;
+// Optional. An article without a photo opens straight into its text.
+const photo = await newsPhoto(article);
 ---
 
-<BaseLayout title={`${title} - HarvTech`} description={description} ogType="article" published={published}>
-  <section class="container-page pt-12 pb-20 md:pt-16">
+<BaseLayout
+  title={`${title} - HarvTech`}
+  description={description}
+  ogType="article"
+  published={published}
+  image={`/news/og/${article.id}.png`}
+  imageAlt={`HarvTech news: ${category}`}
+>
+  <section class="container-page pt-8 pb-20 md:pt-10">
+    <!-- Cover art, drawn from the category and the slug. Decorative, so it
+         is hidden from screen readers. -->
+    <img
+      src={`/news/art/${article.id}.svg`}
+      alt=""
+      aria-hidden="true"
+      width="1200"
+      height="630"
+      class="border-border-faintest mb-8 h-36 w-full rounded-2xl border object-cover md:h-56"
+    />
+
     <a
       href="/news"
       class="text-text-muted hover:text-primary mb-8 inline-flex items-center gap-1.5 text-sm font-medium transition"
@@ -31,6 +53,8 @@ const { title, description, published, updated, tags, sources } = article.data;
     </a>
 
     <p class="text-text-muted mb-3 text-xs font-semibold tracking-wider uppercase">
+      <a href={`/news/category/${categorySlug(category)}`} class="hover:underline" style={`color: ${categoryColour[category]}`}>{category}</a>
+      <span aria-hidden="true"> &middot; </span>
       {newsDate(published)}
       {updated && <span> &middot; updated {newsDate(updated)}</span>}
     </p>
@@ -48,7 +72,9 @@ const { title, description, published, updated, tags, sources } = article.data;
       )
     }
 
-    <article class="post-prose max-w-3xl">
+    {photo && <NewsPhoto photo={photo} class="mb-10 max-w-3xl" />}
+
+    <article class="post-prose max-w-3xl" style={`--accent: ${categoryColour[category]}`}>
       <Content />
     </article>
 
@@ -79,12 +105,21 @@ const { title, description, published, updated, tags, sources } = article.data;
 
 <style>
   /* Minimal markdown prose styles, scoped to news articles. */
+  /* Each section heading carries a short bar in the article's category
+     colour. In a weekly round-up, a heading that names a category takes
+     that category's colour instead (--cat, set in astro.config.mjs). */
   .post-prose :global(h2) {
+    border-left: 3px solid var(--cat, var(--accent));
     color: var(--color-text-primary);
     font-size: 1.35rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     margin: 2.2rem 0 0.8rem;
+    padding-left: 0.75rem;
+  }
+  .post-prose :global(li)::marker {
+    color: var(--accent);
+    font-weight: 600;
   }
   .post-prose :global(h3) {
     color: var(--color-text-primary);
@@ -104,8 +139,17 @@ const { title, description, published, updated, tags, sources } = article.data;
     margin: 0 0 1.1rem;
     padding-left: 1.4rem;
   }
+  /* Tailwind's reset removes list markers, so they are put back here:
+     numbers on ordered lists, discs on the rest. */
+  .post-prose :global(ul) {
+    list-style: disc;
+  }
+  .post-prose :global(ol) {
+    list-style: decimal;
+  }
   .post-prose :global(li) {
     margin: 0.35rem 0;
+    padding-left: 0.25rem;
   }
   .post-prose :global(a) {
     color: var(--color-primary);

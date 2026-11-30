@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "harvtech.co.uk — Astro source",
+  "description": "harvtech.co.uk \u2014 Astro source",
   "engines": {
     "node": ">=22"
   },
@@ -19,6 +19,7 @@
     "@fontsource/inter": "^5.2.8",
     "@fontsource/space-grotesk": "^5.2.10",
     "astro": "~6.1.4",
+    "sharp": "^0.35.5",
     "simple-icons": "^16.23.0"
   },
   "devDependencies": {
@@ -29,6 +30,7 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "vite": "~7.3.2"
+    "vite": "~7.3.2",
+    "sharp": "^0.35.5"
   }
 }
