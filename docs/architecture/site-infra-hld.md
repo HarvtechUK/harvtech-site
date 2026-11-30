@@ -109,7 +109,8 @@ CODEOWNERS at `.github/CODEOWNERS` claims `@HarvtechUK` for the whole repo. Auto
 ## Site source (`site/`)
 
 - Astro 6 + Tailwind 4 + TypeScript
-- Pinned to Astro `~6.1.x` and Vite `~7.3.x` via overrides, because [withastro/astro#16542](https://github.com/withastro/astro/issues/16542), Astro 6.2+ defaults to rolldown-vite which currently breaks `@tailwindcss/vite`. Revisit when upstream lands a fix.
+- Astro is held at `~6.4.x`, the last 6.x line (no 6.x release since June 2026), and Vite at `~7.3.x` by an override in `site/package.json`. The Vite override is the one the build depends on: without it npm installs Vite 8 for `@tailwindcss/vite` beside the Vite 7 that Astro 6 runs on, and the build fails with "Missing field `tsconfigPaths`" ([withastro/astro#16542](https://github.com/withastro/astro/issues/16542), checked again on 30 Nov 2026). Astro 7 runs on Vite 8, so the two move together as one major upgrade.
+- Four more overrides hold a package above the version Astro 6.4.8 asks for, because the security fix is in the later one: `sharp`, `esbuild`, `@astrojs/internal-helpers` and `@astrojs/prism`. `@astrojs/markdown-remark` is a direct dependency at the exact version Astro pins, because `astro.config.mjs` imports it. Review all five when Astro moves.
 - Theme tokens modelled on [Tailcast (MIT)](https://github.com/matt765/Tailcast), credited inline in `site/src/styles/theme.css` and in the footer
 - Inter via `@fontsource/inter`, Latin subsets only, saves ~600 KB of bandwidth per page load over the all-subsets default
 - Built output is ~312 KB total, fonts dominant

@@ -1,4 +1,10 @@
 import { defineConfig } from 'astro/config';
+// Astro's own Markdown package. From Astro 6.4 a plugin is handed to its
+// unified() (see `markdown.processor` below); listing it under
+// `markdown.rehypePlugins` still works but prints a deprecation notice on
+// every build. package.json names the exact version Astro itself depends on,
+// so the site holds one copy: when Astro moves, move both together.
+import { unified } from '@astrojs/markdown-remark';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { categoryColour } from './src/data/newsCategories.ts';
@@ -28,7 +34,7 @@ export default defineConfig({
   site: 'https://harvtech.co.uk',
   integrations: [sitemap()],
   markdown: {
-    rehypePlugins: [categoryHeadings],
+    processor: unified({ rehypePlugins: [categoryHeadings] }),
   },
   // The Docs and Writing sections were replaced by News. Old links land there.
   redirects: {
