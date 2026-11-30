@@ -8,6 +8,7 @@ import { services } from '../data/services';
 import { callLink } from '../data/contact';
 import { counts } from '../data/healthCheck';
 import { publishedNews, newsDate } from '../data/news';
+import { categoryColour } from '../data/newsCategories';
 import overview from '../assets/health-check/dashboard-overview.png';
 
 const engagementModes = [
@@ -156,18 +157,31 @@ const latestNews = (await publishedNews()).slice(0, 3);
           <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p class="eyebrow mb-4">News</p>
-              <h2 class="title-section">Azure security news, and what to do about it.</h2>
+              <h2 class="title-section">News for people who run Azure in insurance.</h2>
             </div>
             <a href="/news" class="btn-secondary text-sm">All news &rarr;</a>
           </div>
           <div class="grid gap-5 md:grid-cols-3">
             {latestNews.map((a) => (
-              <a href={`/news/${a.id}`} class="card group block p-7 transition hover:border-primary/30">
-                <p class="text-text-muted mb-2 text-xs font-semibold tracking-wider uppercase">
-                  {newsDate(a.data.published)}
-                </p>
-                <p class="title-card group-hover:text-primary mb-2 transition-colors">{a.data.title}</p>
-                <p class="body-muted text-sm">{a.data.description}</p>
+              <a href={`/news/${a.id}`} class="card group block overflow-hidden transition hover:border-primary/30">
+                <img
+                  src={`/news/art/${a.id}.svg`}
+                  alt=""
+                  aria-hidden="true"
+                  width="1200"
+                  height="630"
+                  loading="lazy"
+                  class="h-36 w-full object-cover"
+                />
+                <div class="p-7">
+                  <p class="text-text-muted mb-2 text-xs font-semibold tracking-wider uppercase">
+                    <span style={`color: ${categoryColour[a.data.category]}`}>{a.data.category}</span>
+                    <span aria-hidden="true"> &middot; </span>
+                    {newsDate(a.data.published)}
+                  </p>
+                  <p class="title-card group-hover:text-primary mb-2 transition-colors">{a.data.title}</p>
+                  <p class="body-muted text-sm">{a.data.description}</p>
+                </div>
               </a>
             ))}
           </div>

@@ -34,7 +34,7 @@ automatically.
 >
 > HarvTech is led by Alex Harvey: 25 years in IT, the last seven on Azure at Lloyd's of London market insurers.
 >
-> We post short pieces on Azure security news here and at harvtech.co.uk/news: what happened, who is affected and what to check.
+> We post news for people who run Azure in insurance here and at harvtech.co.uk/news: security, Azure changes, infrastructure as code, pricing and regulation. What happened, who is affected and what to do.
 >
 > Get in touch: enquiries@harvtech.co.uk
 
@@ -66,9 +66,10 @@ Lloyd's Market, Insurance, Regulated Industries
 1. Write the article as a file in `site/src/content/news/` and release the
    site. The article gets its own address under `harvtech.co.uk/news/`.
 2. Post on the company page with the article link. LinkedIn builds the
-   preview card from the site's share image (`site/public/og-default.png`).
-   If the card looks stale, paste the link into LinkedIn's Post Inspector to
-   refresh it.
+   preview card from the article's own share image, which the site draws in
+   the colour of the article's category (`/news/og/<slug>.png`). Other pages
+   use `site/public/og-default.png`. If the card looks stale, paste the link
+   into LinkedIn's Post Inspector to refresh it.
 3. Share that post from your own profile.
 
 A pattern that works: one line on what happened, two or three on who is
