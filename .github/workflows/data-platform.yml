@@ -13,9 +13,18 @@ name: Data Platform
 #
 # feat/* ──PR──→ dev   Stage 1 only
 # dev    ──PR──→ main  Stage 1 + Stage 2 plan
-# main   push          Stage 1 + Stage 2 plan + apply
-# workflow_dispatch    Stage 1 + Stage 2 plan + apply (from main only)
+# main   push          Stage 1 + Stage 2 plan (no apply: the stack is parked)
+# workflow_dispatch    Stage 1 + Stage 2 plan, then apply or destroy if
+#                      chosen (from main only)
 # schedule             Stage 1 only
+#
+# PARKED: this stack is a showcase that is torn down when not in use.
+# Even with no clusters running, the Databricks workspace's managed
+# network (a NAT gateway and public IP) costs about £28 a month, so
+# merges to main only plan it. Deploying or tearing it down is a
+# deliberate manual run: Actions > Data Platform > Run workflow on main,
+# operation "apply" or "destroy". The plan on a release PR shows what an
+# apply would create, which is expected while the stack is parked.
 
 on:
   push:
@@ -34,6 +43,12 @@ on:
   schedule:
     - cron: '32 6 * * *'
   workflow_dispatch:
+    inputs:
+      operation:
+        description: 'plan only, apply (deploy the stack), or destroy (tear it down)'
+        type: choice
+        options: [plan, apply, destroy]
+        default: plan
 
 # Serialise runs of this workflow — concurrent runs race each other for
 # the Terraform state lock (seen when several Dependabot merges landed
@@ -218,10 +233,21 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Terraform init
         run: terraform init
+      # A destroy is planned like any other change, so the run log shows
+      # exactly what was removed before it is removed.
       - name: Terraform plan
-        run: terraform plan -out=tfplan -var-file=$TFVARS
+        env:
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          if [ "$OPERATION" = "destroy" ]; then
+            terraform plan -destroy -out=tfplan -var-file=$TFVARS
+          else
+            terraform plan -out=tfplan -var-file=$TFVARS
+          fi
+      # Only a manual run from main changes anything (see PARKED above).
       - name: Terraform apply
         if: >-
           github.ref == 'refs/heads/main' &&
-          (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+          github.event_name == 'workflow_dispatch' &&
+          (inputs.operation == 'apply' || inputs.operation == 'destroy')
         run: terraform apply -auto-approve tfplan
