@@ -58,3 +58,24 @@ updates:
     labels:
       - dependencies
       - terraform
+
+  # npm packages for the website. One grouped pull request a week, into
+  # dev like any other change, so the build tests the updates together.
+  # Major versions are left out: they need a person (Astro 7, for
+  # example, also moves the site to Vite 8).
+  - package-ecosystem: npm
+    directory: /site
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      site-packages:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "site"
+    labels:
+      - dependencies

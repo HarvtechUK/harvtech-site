@@ -44,17 +44,18 @@ for host in $HOSTS; do
     fi
   fi
 
-  # Retries cover a one-off network blip; a real outage fails them all.
-  # On failure curl still prints 000, meaning no HTTP response at all.
-  code=$(curl -sSL -o /dev/null -w '%{http_code}' --max-time 20 \
-    --retry 2 --retry-delay 5 --retry-connrefused "https://$host/" 2>/dev/null)
-  if [ "$code" = "200" ]; then
-    page="HTTP 200"
+  # Follows redirects, so this is what a visitor ends up with. curl fails
+  # if any step cannot connect or has a bad certificate, even when an
+  # earlier redirect answered. Retries cover a one-off network blip.
+  if code=$(curl -sSL -o /dev/null -w '%{http_code}' --max-time 20 \
+    --retry 2 --retry-delay 3 --retry-connrefused "https://$host/" 2>/dev/null); then
+    page="HTTP $code"
   elif [ "$code" = "000" ]; then
     page="no secure connection"
-    notes+=("home page does not load")
   else
-    page="HTTP $code"
+    page="HTTP $code, then no secure connection"
+  fi
+  if [ "$page" != "HTTP 200" ]; then
     notes+=("home page does not load")
   fi
 

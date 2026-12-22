@@ -116,15 +116,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: snyk/actions/setup@master
-      - name: DIAGNOSTIC which account does the token belong to
-        run: |
-          for path in "rest/self?version=2024-10-15" "rest/orgs?version=2024-10-15&limit=100" "v1/orgs"; do
-            code=$(curl -s -o /tmp/r.json -w '%{http_code}' -H @- "https://api.snyk.io/$path" <<< "Authorization: token $SNYK_TOKEN")
-            echo "$path -> HTTP $code"
-            jq -r '(.data // .orgs // []) | if type=="array" then "organisations visible: \(length); harvtechuk by slug: \(any(.[]; (.attributes.slug // .slug)=="harvtechuk")); by name: \(any(.[]; ((.attributes.name // .name)|ascii_downcase)=="harvtechuk"))" else "self type: \(.type // "?"); default org set: \(.attributes.default_org_context != null)" end' /tmp/r.json || true
-          done
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
       # Names the Snyk organisation instead of using whichever one the
       # token defaults to, so the scan is always recorded against the
       # account we mean to keep (Snyk deletes Free accounts it has seen
