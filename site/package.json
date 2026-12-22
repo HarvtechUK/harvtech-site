@@ -15,22 +15,27 @@
     "check": "astro check"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.2",
-    "@fontsource/inter": "^5.2.8",
-    "@fontsource/space-grotesk": "^5.2.10",
-    "astro": "~6.1.4",
+    "@astrojs/markdown-remark": "7.2.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "astro": "~6.4.8",
     "sharp": "^0.35.5",
-    "simple-icons": "^16.23.0"
+    "simple-icons": "^16.41.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.8",
-    "@iconify-json/logos": "^1.2.11",
-    "@tailwindcss/vite": "~4.2.2",
-    "tailwindcss": "~4.2.2",
+    "@iconify-json/logos": "^1.2.21",
+    "@tailwindcss/vite": "~4.3.5",
+    "tailwindcss": "~4.3.5",
     "typescript": "^5.9.3"
   },
   "overrides": {
     "vite": "~7.3.2",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "esbuild": "^0.28.1",
+    "@astrojs/internal-helpers": "~0.10.1",
+    "@astrojs/prism": "~4.1.2",
+    "@astrojs/language-server": "~2.16.11"
   }
 }
