@@ -116,13 +116,34 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: snyk/actions/setup@master
+      # Names the Snyk organisation instead of using whichever one the
+      # token defaults to, so the scan is always recorded against the
+      # account we mean to keep (Snyk deletes Free accounts it has seen
+      # no activity on for 60 days).
+      #
+      # Exit codes: 0 = clean, 1 = vulnerabilities found, 2 or more = the
+      # scan did not run (bad token, wrong organisation, Snyk down).
+      # Findings are reported through code scanning, so 1 does not fail
+      # the job. A scan that never ran does: a green tick must not mean
+      # "not checked".
       - name: Snyk test
         run: |
+          if [ -z "$SNYK_TOKEN" ] && [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            echo "::warning::No SNYK_TOKEN on this pull request (GitHub withholds secrets from Dependabot and forks). The scan runs after merge."
+            exit 0
+          fi
+          status=0
           snyk test \
+            --org="$SNYK_ORG" \
             --sarif-file-output=../snyk-deps.sarif \
-            --severity-threshold=low || true
+            --severity-threshold=low || status=$?
+          if [ "$status" -gt 1 ]; then
+            echo "::error::Snyk did not complete a scan of organisation $SNYK_ORG (exit code $status)."
+            exit "$status"
+          fi
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          SNYK_ORG: harvtechuk
       - uses: github/codeql-action/upload-sarif@v4
         if: always() && hashFiles('snyk-deps.sarif') != ''
         with:

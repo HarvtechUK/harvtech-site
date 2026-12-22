@@ -1,0 +1,87 @@
+name: Site watch
+
+# Checks the live site once a day and raises a GitHub issue when it needs
+# attention. It only looks: nothing here signs in to Azure or changes
+# anything.
+#
+# Why it exists: Front Door's managed certificates last six months. www
+# renews by itself because it is a CNAME to Front Door. The apex domain
+# (harvtech.co.uk) cannot be a CNAME, so each renewal needs a new
+# _dnsauth TXT record. If nobody publishes one, the certificate expires
+# and browsers refuse to open the site. That happened on 11 December 2026
+# and nothing raised an alarm.
+#
+# One issue at a time: a problem opens an issue, further failing days
+# update its description, and the first healthy day closes it. The run
+# itself goes red as well, so the Actions tab tells the same story.
+
+on:
+  schedule:
+    - cron: '52 6 * * *'
+  workflow_dispatch:
+  # Try out changes to the check itself. These runs report but never
+  # touch issues.
+  pull_request:
+    paths:
+      - '.github/workflows/site-watch.yml'
+      - '.github/scripts/site-watch.sh'
+
+concurrency:
+  group: site-watch-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    name: Certificate and availability
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      HOSTS: harvtech.co.uk www.harvtech.co.uk
+      # Front Door starts renewing about 45 days before expiry, so a
+      # certificate this close to its end date means renewal is stuck.
+      WARN_DAYS: '30'
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check the live site
+        id: check
+        run: |
+          status=0
+          .github/scripts/site-watch.sh > report.md || status=$?
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          cat report.md
+          # 0 = healthy, 1 = problem found. Anything else means the check
+          # itself broke, which must not be reported as a healthy site.
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Open, update or close the issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          STATUS: ${{ steps.check.outputs.status }}
+          TITLE: The live site needs attention
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf '\n[Latest check](%s)\n' "$RUN_URL" >> report.md
+          issue=$(gh issue list --state open --author 'app/github-actions' --limit 100 --json number,title \
+            --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ "$STATUS" = "1" ]; then
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --body-file report.md
+            else
+              gh issue create --title "$TITLE" --body-file report.md --assignee "$GITHUB_REPOSITORY_OWNER"
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "Healthy again. $RUN_URL"
+          fi
+
+      - name: Fail the run if there is a problem
+        if: github.event_name != 'pull_request' && steps.check.outputs.status == '1'
+        run: exit 1
