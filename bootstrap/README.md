@@ -24,7 +24,7 @@ broader application estate where developers can move faster.
 | Resource | Name | Purpose |
 | --- | --- | --- |
 | Resource group | `rg-platform-prd-uks-01` | Container for everything below |
-| Storage account | `stplatformtfstateuks01` | Holds Terraform state for all stacks (`site.tfstate`, `dns.tfstate`, future stacks) |
+| Storage account | `stplatformtfstateuks01` | Holds Terraform state for all stacks (`site.tfstate`, `dns.tfstate`, future stacks). Versioning is on, and deleted blobs and containers can be recovered for 30 days |
 | Blob container | `tfstate` | One container, one state blob per stack |
 | Entra app | `sp-github-harvtech-site` | Identity GitHub Actions federates to |
 | Federated credentials | `github-main`, `github-pr` | Trust for `refs/heads/main` and `pull_request` from this repo |
