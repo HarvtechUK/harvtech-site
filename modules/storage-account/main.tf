@@ -96,8 +96,8 @@ resource "azurerm_storage_account_network_rules" "workload" {
   bypass = ["AzureServices"]
 }
 
-# The standalone resource rather than the static_website block on the
-# account: the block is deprecated in azurerm 4.x and removed in 5.0.
+# The standalone resource rather than a static_website block on the
+# account: azurerm 5 removed the block.
 resource "azurerm_storage_account_static_website" "workload" {
   count = var.static_website == null ? 0 : 1
 

@@ -31,7 +31,8 @@ resource "azurerm_cosmosdb_account" "portal" {
   # No keys: every caller authenticates via Entra. The Function App
   # reaches this account through its managed identity + a data-plane
   # role assignment (see rbac.tf).
-  local_authentication_disabled = true
+  # checkov:skip=CKV_AZURE_140: False positive. Checkov 3.3 still looks for local_authentication_disabled, which azurerm 5 replaced with the setting below.
+  local_authentication_enabled = false
 
   # Fresh account, so double-encryption at rest is free to set at create
   # time (unlike the site SA, which had to be retrofitted).
