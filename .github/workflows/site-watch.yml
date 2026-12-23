@@ -4,12 +4,13 @@ name: Site watch
 # attention. It only looks: nothing here signs in to Azure or changes
 # anything.
 #
-# Why it exists: Front Door's managed certificates last six months. www
-# renews by itself because it is a CNAME to Front Door. The apex domain
-# (harvtech.co.uk) cannot be a CNAME, so each renewal needs a new
-# _dnsauth TXT record. If nobody publishes one, the certificate expires
-# and browsers refuse to open the site. That happened on 11 December 2026
-# and nothing raised an alarm.
+# Why it exists: Front Door's managed certificates last six months. Front
+# Door starts renewing 45 days before expiry and first has to prove we
+# still own the domain. It normally does that by itself, for www and for
+# the apex domain (harvtech.co.uk). If it can't, it waits for a new
+# _dnsauth TXT record, and if nobody publishes one the certificate expires
+# and browsers refuse to open the site. That happened to the apex on
+# 11 December 2026 and nothing raised an alarm.
 #
 # One issue at a time: a problem opens an issue, further failing days
 # update its description, and the first healthy day closes it. The run
@@ -46,7 +47,7 @@ jobs:
       # certificate this close to its end date means renewal is stuck.
       WARN_DAYS: '30'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check the live site
         id: check

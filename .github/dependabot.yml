@@ -1,13 +1,22 @@
 version: 2
+
+# Everything targets dev, like any other change, and reaches main with the
+# next release.
 updates:
   # GitHub Actions versions used in workflows. Keeps third-party actions
   # current so we get security fixes (and so any pinned action whose
   # commit SHA was compromised gets noisy alerts).
   - package-ecosystem: github-actions
     directory: /
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
+    # The workflows use Checkov's rolling v12 tag, which already follows the
+    # newest 12.x. Pinning it to one release would leave it behind.
+    ignore:
+      - dependency-name: bridgecrewio/checkov-action
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
     commit-message:
       prefix: "ci"
     labels:
@@ -17,6 +26,7 @@ updates:
   # Terraform providers + modules per stack.
   - package-ecosystem: terraform
     directory: /infra
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
@@ -28,6 +38,7 @@ updates:
 
   - package-ecosystem: terraform
     directory: /dns
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
@@ -39,6 +50,7 @@ updates:
 
   - package-ecosystem: terraform
     directory: /identity
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
@@ -50,6 +62,7 @@ updates:
 
   - package-ecosystem: terraform
     directory: /data-platform
+    target-branch: dev
     schedule:
       interval: weekly
       day: monday
