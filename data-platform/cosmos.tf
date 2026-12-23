@@ -31,7 +31,7 @@ resource "azurerm_cosmosdb_account" "this" {
   # Local auth (master keys / connection strings) is disabled — anyone
   # using this DB has to come via Entra. Matches the discipline applied
   # to the site storage account.
-  local_authentication_disabled = true
+  local_authentication_enabled = false
 
   tags = module.tags.tags
 }

@@ -123,14 +123,13 @@ Role Based Access Control Administrator grants in `role_assignments`.
 | `container_ids` | Keyed by container name. |
 | `role_assignment_ids` | Keyed like `role_assignments`. |
 
-## azurerm 5.0 ready
+## azurerm 5
 
 The static website uses the standalone
-`azurerm_storage_account_static_website` resource, not the
-`static_website` block on the account, which is deprecated in 4.x and
-removed in 5.0. `infra/moves.tf` shows how the live site was switched
-over with an `import` block, adopting the existing website config
-rather than recreating it.
+`azurerm_storage_account_static_website` resource, because azurerm 5
+removed the `static_website` block on the account. `infra/moves.tf`
+shows how the live site was switched over with an `import` block,
+adopting the existing website config rather than recreating it.
 
 ## Why the firewall and website are separate resources
 
@@ -138,8 +137,7 @@ Both could be blocks on the account. They are standalone resources
 (`azurerm_storage_account_network_rules`,
 `azurerm_storage_account_static_website`) created only when configured:
 
-- The inline `static_website` block is deprecated in azurerm 4.x and
-  removed in 5.0.
+- azurerm 5 removed the inline `static_website` block.
 - Checkov renders a dynamic `network_rules` block even when it is not
   created, so an account with **no** firewall was reported as passing
   "default network access rule is Deny" (CKV_AZURE_35). As its own

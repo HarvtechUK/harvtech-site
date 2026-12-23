@@ -85,25 +85,23 @@ resource "azurerm_cdn_frontdoor_rule" "www_to_apex" {
   name                      = var.www_to_apex_redirect.rule_name
   cdn_frontdoor_rule_set_id = azurerm_cdn_frontdoor_rule_set.redirects[0].id
   order                     = 1
-  behavior_on_match         = "Stop"
+  behaviour_on_match        = "Stop"
 
   conditions {
-    host_name_condition {
-      operator         = "Equal"
-      match_values     = [var.www_to_apex_redirect.www_hostname]
-      negate_condition = false
-      transforms       = ["Lowercase"]
+    host_name {
+      operator   = "Equal"
+      values     = [var.www_to_apex_redirect.www_hostname]
+      transforms = ["Lowercase"]
     }
   }
 
   actions {
-    url_redirect_action {
-      redirect_type        = "Moved" # 301
-      redirect_protocol    = "Https"
-      destination_hostname = var.www_to_apex_redirect.apex_hostname
-      destination_path     = ""
-      query_string         = ""
-      destination_fragment = ""
+    # Path, query string and fragment are left unset on purpose: that
+    # keeps the visitor's own, so www/x?y=1 lands on apex/x?y=1.
+    url_redirect {
+      redirect_type         = "Moved" # 301
+      redirect_protocol     = "Https"
+      destination_host_name = var.www_to_apex_redirect.apex_hostname
     }
   }
 }

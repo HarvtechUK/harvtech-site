@@ -28,6 +28,11 @@ run "always_sends_logs_to_log_analytics" {
     condition     = azurerm_container_app_environment.workload.log_analytics_workspace_id == var.log_analytics_workspace_id
     error_message = "Logs must go to the given workspace."
   }
+
+  assert {
+    condition     = azurerm_container_app_environment.workload.logs_destination == "log-analytics"
+    error_message = "logs_destination must be log-analytics: unset means logs are streamed live and never stored."
+  }
 }
 
 run "defaults_to_managed_networking" {

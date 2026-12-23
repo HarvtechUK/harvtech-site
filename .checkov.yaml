@@ -87,6 +87,13 @@ skip-check:
   # Cosmos DB: VNet filter restricts management plane. Needs VNet.
   - CKV_AZURE_132
 
+  # Cosmos DB: local (key) authentication disabled. It IS disabled on both
+  # accounts (local_authentication_enabled = false in data-platform/ and
+  # portal-platform/). The check still looks for the old argument,
+  # local_authentication_disabled, which azurerm 5 removed, so it can only
+  # fail. Remove this skip once Checkov knows the new name.
+  - CKV_AZURE_140
+
   # Databricks: data-plane <-> control-plane Private Link. Premium tier
   # feature (~£175/mo workspace uplift before any compute). Standard
   # tier with public access is the right portfolio trade-off.
