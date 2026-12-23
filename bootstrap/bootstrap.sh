@@ -49,6 +49,20 @@ az storage account create \
   --tags purpose=platform-tfstate managed_by=manual \
   --output none
 
+# Keep old copies of the state. Versioning saves the previous version on
+# every write, and soft delete makes a deleted blob or container
+# recoverable for 30 days. A provider upgrade can rewrite state in a way
+# the old provider can't read, so this is the way back.
+az storage account blob-service-properties update \
+  --account-name "$TFSTATE_SA" \
+  --resource-group "$PLATFORM_RG" \
+  --enable-versioning true \
+  --enable-delete-retention true \
+  --delete-retention-days 30 \
+  --enable-container-delete-retention true \
+  --container-delete-retention-days 30 \
+  --output none
+
 # 3. State container
 echo "==> Container: $TFSTATE_CONTAINER"
 az storage container create \
