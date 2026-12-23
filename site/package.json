@@ -15,7 +15,7 @@
     "check": "astro check"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "7.2.0",
+    "@astrojs/markdown-remark": "7.4.0",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource/inter": "^5.3.2",
     "@fontsource/space-grotesk": "^5.3.1",
@@ -24,7 +24,7 @@
     "simple-icons": "^16.41.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.8",
+    "@astrojs/check": "^0.9.12",
     "@iconify-json/logos": "^1.2.21",
     "@tailwindcss/vite": "~4.3.5",
     "tailwindcss": "~4.3.5",
