@@ -88,6 +88,17 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Held on purpose. These rules skip routine version updates only, not
+      # security ones. docs/architecture/site-infra-hld.md has the reasons.
+      #
+      # Must stay on the exact version Astro itself uses, so change it by
+      # hand when Astro changes.
+      - dependency-name: "@astrojs/markdown-remark"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      # Newer versions need a language server that breaks `npm run check`.
+      # Remove this once that is fixed.
+      - dependency-name: "@astrojs/check"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
     commit-message:
       prefix: "site"
     labels:
