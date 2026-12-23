@@ -14,6 +14,9 @@ resource "azurerm_container_app_environment" "workload" {
   location            = var.location
   tags                = var.tags
 
+  # azurerm 5 needs the destination spelled out. Left unset, logs are only
+  # streamed live and never stored.
+  logs_destination           = "log-analytics"
   log_analytics_workspace_id = var.log_analytics_workspace_id
 
   # The provider only accepts internal_load_balancer_enabled alongside a
