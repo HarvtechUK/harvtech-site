@@ -31,7 +31,6 @@ resource "azurerm_cosmosdb_account" "this" {
   # Local auth (master keys / connection strings) is disabled — anyone
   # using this DB has to come via Entra. Matches the discipline applied
   # to the site storage account.
-  # checkov:skip=CKV_AZURE_140: False positive. Checkov 3.3 still looks for local_authentication_disabled, which azurerm 5 replaced with the setting below.
   local_authentication_enabled = false
 
   tags = module.tags.tags
