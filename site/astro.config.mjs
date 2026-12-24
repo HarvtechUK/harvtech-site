@@ -1,9 +1,7 @@
 import { defineConfig } from 'astro/config';
-// Astro's own Markdown package. From Astro 6.4 a plugin is handed to its
-// unified() (see `markdown.processor` below); listing it under
-// `markdown.rehypePlugins` still works but prints a deprecation notice on
-// every build. package.json names the exact version Astro itself depends on,
-// so the site holds one copy: when Astro moves, move both together.
+// Astro's Markdown package for rehype plugins, handed over through
+// `markdown.processor` below. Astro 7 has a faster processor of its own, but
+// that one does not run rehype plugins.
 import { unified } from '@astrojs/markdown-remark';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
@@ -32,6 +30,9 @@ function categoryHeadings() {
 
 export default defineConfig({
   site: 'https://harvtech.co.uk',
+  // Keep the space where a line of text ends just before a link. Astro 7's
+  // default ('jsx') drops it, which joins the two words together.
+  compressHTML: true,
   integrations: [sitemap()],
   markdown: {
     processor: unified({ rehypePlugins: [categoryHeadings] }),
