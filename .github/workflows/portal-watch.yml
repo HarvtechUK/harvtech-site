@@ -1,0 +1,104 @@
+name: Portal watch
+
+# Checks the portal's container image once a day for security fixes that
+# are out but not yet installed, and raises a GitHub issue if it finds any.
+#
+# Dependabot already raises a pull request when a package or the base
+# image needs an update. This is the backstop: it looks inside the finished
+# image, including the operating system, so a fix that Dependabot misses
+# still gets noticed.
+#
+# It builds the image from this branch instead of signing in to Azure to
+# fetch the live one. Every version is fixed (the digest in the Dockerfile,
+# the hashes in requirements.txt), so main builds the packages that are live.
+#
+# Flaws with no fix published yet are left out, because there is nothing to
+# do about them. One issue at a time, the same way as site-watch.yml.
+
+on:
+  schedule:
+    - cron: '7 7 * * *'
+  workflow_dispatch:
+  # These runs report but never touch issues.
+  pull_request:
+    paths:
+      - '.github/workflows/portal-watch.yml'
+      - 'portal/Dockerfile'
+      - 'portal/requirements.txt'
+
+concurrency:
+  group: portal-watch-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    name: Portal image fixes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker build -t portal:watch ./portal
+
+      # Pinned to a commit, not a tag: a tag can be moved to different code.
+      # Dependabot keeps the commit and the version comment up to date.
+      - name: Scan it
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: portal:watch
+          scanners: vuln
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          format: json
+          output: scan.json
+
+      - name: Write the report
+        id: report
+        run: |
+          jq -r '
+            [.Results[]? | .Vulnerabilities[]?]
+            | unique_by([.PkgName, .VulnerabilityID])
+            | if length == 0 then
+                "No high or critical security fixes are waiting for the portal image."
+              else
+                "Security fixes are out for these parts of the portal image. Merge the open Dependabot pull request for /portal, or if there is none, update the digest in portal/Dockerfile or the versions in portal/requirements.txt.\n",
+                "| Package | Installed | Fixed in | Severity | Flaw |",
+                "| --- | --- | --- | --- | --- |",
+                (.[] | "| \(.PkgName) | \(.InstalledVersion) | \(.FixedVersion) | \(.Severity | ascii_downcase) | \(.VulnerabilityID) |")
+              end' scan.json > report.md
+          cat report.md | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "waiting=$(jq '[.Results[]? | .Vulnerabilities[]?] | length' scan.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Open, update or close the issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WAITING: ${{ steps.report.outputs.waiting }}
+          TITLE: Security fixes are waiting for the portal
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf '\n[Latest check](%s)\n' "$RUN_URL" >> report.md
+          # Match the author as well as the title: anyone can open an issue
+          # with this title on a public repo.
+          issue=$(gh issue list --state open --limit 200 --json number,title,author \
+            --jq "map(select(.title == \"$TITLE\" and .author.login == \"app/github-actions\"))[0].number // empty")
+          if [ "$WAITING" -gt 0 ]; then
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --body-file report.md
+            else
+              gh issue create --title "$TITLE" --body-file report.md --assignee "$GITHUB_REPOSITORY_OWNER"
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "Nothing waiting any more. $RUN_URL"
+          fi
+
+      - name: Fail the run if fixes are waiting
+        if: github.event_name != 'pull_request' && steps.report.outputs.waiting != '0'
+        run: exit 1

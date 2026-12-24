@@ -35,7 +35,11 @@ Two workflows run on every push, PR, and daily on a schedule:
 
 All three start in soft-fail mode so we get visibility on what's there before we decide what to enforce. Deliberate suppressions live in `.checkov.yaml` / `.tflint.hcl` with a one-line reason for each, so the trade-offs are reviewable.
 
-Dependabot watches GitHub Actions versions and Terraform providers/modules weekly (`/.github/dependabot.yml`).
+Security updates:
+
+- **Flaws in packages**: GitHub raises an alert, and a pull request where it can, as soon as one is known. Covers the site's npm packages and the portal's Python packages.
+- **Portal container**: its base image is checked for a newer build every weekday, and the finished image is scanned daily (`portal-watch.yml`), which opens an issue if a fix is waiting.
+- **Everything else**: Dependabot suggests routine updates weekly for packages, GitHub Actions and Terraform providers (`/.github/dependabot.yml`).
 
 ## Branching and merge policy
 
