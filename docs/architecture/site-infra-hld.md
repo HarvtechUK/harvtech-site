@@ -108,10 +108,11 @@ CODEOWNERS at `.github/CODEOWNERS` claims `@HarvtechUK` for the whole repo. Auto
 
 ## Site source (`site/`)
 
-- Astro 6 + Tailwind 4 + TypeScript
-- Astro is held at `~6.4.x`, the last 6.x line (no 6.x release since June 2026), and Vite at `~7.3.x` by an override in `site/package.json`. The Vite override is the one the build depends on: without it npm installs Vite 8 for `@tailwindcss/vite` beside the Vite 7 that Astro 6 runs on, and the build fails with "Missing field `tsconfigPaths`" ([withastro/astro#16542](https://github.com/withastro/astro/issues/16542), checked again on 30 Nov 2026). Astro 7 runs on Vite 8, so the two move together as one major upgrade.
-- Four more overrides hold a package above the version Astro 6.4.8 asks for, because the security fix is in the later one: `sharp`, `esbuild`, `@astrojs/internal-helpers` and `@astrojs/prism`. `@astrojs/markdown-remark` is a direct dependency at the exact version Astro pins, because `astro.config.mjs` imports it. `sharp` is a direct dependency too, so its override is written as `$sharp`, which follows that version. Repeating the number instead makes npm refuse Dependabot's updates to it. Review all five when Astro moves.
-- `@astrojs/language-server` is held at `~2.16.x` for the opposite reason: from 2.17 it depends on `@astrojs/astro2tsx`, whose exports come back undefined in this project, so `npm run check` fails on every file (seen with 2.17.5 on macOS and on Linux with Node 22, 22 Dec 2026). It is a development tool and does not affect the build. Dependabot is told to skip routine updates to `@astrojs/check`, which asks for the newer language server, and to `@astrojs/markdown-remark`.
+- Astro 7 + Tailwind 4 + TypeScript, on Vite 8
+- `compressHTML: true` in `astro.config.mjs` is deliberate. Astro 7's default drops the space where a line of text ends just before a link, which joins the two words together.
+- `@astrojs/markdown-remark` is a direct dependency because `astro.config.mjs` uses a rehype plugin. Astro 7's own Markdown processor is a different one.
+- Overrides in `site/package.json` hold three packages above what `svgo` 4.1.0 asks for, because the security fixes are only in the later ones: `css-select` 7, `css-what` 8.1 and `domutils` 4.1. Drop them once `svgo` asks for those versions itself.
+- `sharp` is a direct dependency and also an override, written as `$sharp` so it follows the direct version. Repeating the number instead makes npm refuse Dependabot's updates to it.
 - Theme tokens modelled on [Tailcast (MIT)](https://github.com/matt765/Tailcast), credited inline in `site/src/styles/theme.css` and in the footer
 - Inter via `@fontsource/inter`, Latin subsets only, saves ~600 KB of bandwidth per page load over the all-subsets default
 - Built output is ~312 KB total, fonts dominant
