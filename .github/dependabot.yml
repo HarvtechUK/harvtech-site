@@ -8,20 +8,18 @@ version: 2
 # below because they target dev. That is switched on in the repository's
 # settings, not here. After merging one, bring dev up to date with main.
 updates:
-  # GitHub Actions versions used in workflows. Keeps third-party actions
-  # current so we get security fixes (and so any pinned action whose
-  # commit SHA was compromised gets noisy alerts).
+  # The outside tools the workflows run. Each one is fixed to an exact commit,
+  # so nothing new runs here until one of these pull requests is merged.
+  # Dependabot updates the commit and the version in the comment beside it.
   - package-ecosystem: github-actions
     directory: /
     target-branch: dev
     schedule:
       interval: weekly
       day: monday
-    # The workflows use Checkov's rolling v12 tag, which already follows the
-    # newest 12.x. Pinning it to one release would leave it behind.
-    ignore:
-      - dependency-name: bridgecrewio/checkov-action
-        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+    groups:
+      pipeline-tools:
+        patterns: ["*"]
     commit-message:
       prefix: "ci"
     labels:

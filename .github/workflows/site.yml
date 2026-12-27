@@ -45,10 +45,11 @@ concurrency:
   group: site-${{ github.ref }}
   cancel-in-progress: false
 
+# What every job gets unless it asks for more: read the repository, nothing
+# else. Only the job that talks to Azure may sign in to it (id-token), so a
+# hijacked scanner or package in any other job has no way in.
 permissions:
-  id-token: write
   contents: read
-  security-events: write
 
 env:
   ARM_USE_OIDC: true
@@ -78,7 +79,7 @@ jobs:
       # base branch with the pull request merged in. Its first parent is
       # the base branch, so "first parent vs this commit" is exactly what
       # the pull request changes. Depth 2 fetches that parent too.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
       - name: Did this run touch the site?
@@ -110,12 +111,16 @@ jobs:
     # would skip this job, and a skip would read as a pass.
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.site == 'true') }}
     runs-on: ubuntu-latest
+    # Sends its findings to the repository's Security tab.
+    permissions:
+      contents: read
+      security-events: write
     defaults:
       run:
         working-directory: site
     steps:
-      - uses: actions/checkout@v7
-      - uses: snyk/actions/setup@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
       # Names the Snyk organisation instead of using whichever one the
       # token defaults to, so the scan is always recorded against the
       # account we mean to keep (Snyk deletes Free accounts it has seen
@@ -144,7 +149,7 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
           SNYK_ORG: harvtechuk
-      - uses: github/codeql-action/upload-sarif@v4
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: always() && hashFiles('snyk-deps.sarif') != ''
         with:
           sarif_file: snyk-deps.sarif
@@ -160,8 +165,8 @@ jobs:
       run:
         working-directory: site
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -172,7 +177,7 @@ jobs:
         run: npm run build
       - name: Upload dist artifact
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site-dist
           path: site/dist
@@ -188,21 +193,25 @@ jobs:
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
+    # The only job here that may sign in to Azure.
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download dist artifact
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-dist
           path: dist
 
-      - uses: hashicorp/setup-terraform@v4
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: 1.9.8
 
       - name: Azure login (OIDC)
-        uses: azure/login@v3
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -216,7 +225,7 @@ jobs:
           echo "name=$(terraform output -raw storage_account_name)" >> $GITHUB_OUTPUT
 
       - name: Upload site to $web container
-        uses: azure/cli@v3
+        uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52 # v3.0.0
         with:
           azcliversion: latest
           inlineScript: |
