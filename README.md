@@ -39,6 +39,7 @@ Security updates:
 
 - **Flaws in packages**: GitHub raises an alert, and a pull request where it can, as soon as one is known. Covers the site's npm packages and the portal's Python packages.
 - **Portal container**: its base image is checked for a newer build every weekday, and the finished image is scanned daily (`portal-watch.yml`), which opens an issue if a fix is waiting.
+- **Pipeline tools**: every GitHub Action is fixed to an exact commit, so new code only runs here once its update is merged. Only the jobs that deploy or run Terraform against Azure can sign in to it.
 - **Everything else**: Dependabot suggests routine updates weekly for packages, GitHub Actions and Terraform providers (`/.github/dependabot.yml`).
 
 ## Branching and merge policy

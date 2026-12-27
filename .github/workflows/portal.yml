@@ -40,8 +40,10 @@ concurrency:
   group: portal-${{ github.ref }}
   cancel-in-progress: false
 
+# What every job gets unless it asks for more: read the repository, nothing
+# else. Only the job that talks to Azure may sign in to it (id-token), so a
+# hijacked scanner or package in any other job has no way in.
 permissions:
-  id-token: write
   contents: read
 
 # Resource names are deterministic from the naming module — no need to
@@ -61,8 +63,8 @@ jobs:
     name: Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
       - name: Install the app and test dependencies
@@ -83,7 +85,7 @@ jobs:
     name: Build image
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the container image
         run: docker build -t ${{ env.IMAGE }}:${{ github.sha }} ./portal
 
@@ -108,10 +110,14 @@ jobs:
       group: portal-production
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    # The only job here that may sign in to Azure.
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Azure login (OIDC)
-        uses: azure/login@v3
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}

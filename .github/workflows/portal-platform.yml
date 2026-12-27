@@ -38,10 +38,11 @@ concurrency:
   group: portal-platform-${{ github.ref }}
   cancel-in-progress: false
 
+# What every job gets unless it asks for more: read the repository, nothing
+# else. Only the job that talks to Azure may sign in to it (id-token), so a
+# hijacked scanner or package in any other job has no way in.
 permissions:
-  id-token: write
   contents: read
-  security-events: write
 
 env:
   ARM_USE_OIDC: true
@@ -56,9 +57,13 @@ jobs:
   checkov:
     name: Checkov (portal-platform)
     runs-on: ubuntu-latest
+    # Sends its findings to the repository's Security tab.
+    permissions:
+      contents: read
+      security-events: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: bridgecrewio/checkov-action@v12
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: bridgecrewio/checkov-action@13f0728da4f4b0f911cd01a766dd929ba15d6604 # v12.3153.0
         with:
           framework: terraform
           directory: portal-platform
@@ -66,7 +71,7 @@ jobs:
           output_file_path: console,checkov.sarif
           soft_fail: true
           config_file: .checkov.yaml
-      - uses: github/codeql-action/upload-sarif@v4
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: always() && hashFiles('checkov.sarif') != ''
         with:
           sarif_file: checkov.sarif
@@ -75,16 +80,20 @@ jobs:
   trivy:
     name: Trivy (portal-platform)
     runs-on: ubuntu-latest
+    # Sends its findings to the repository's Security tab.
+    permissions:
+      contents: read
+      security-events: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: aquasecurity/trivy-action@v0.36.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: config
           scan-ref: portal-platform
           format: sarif
           output: trivy.sarif
           exit-code: '0'
-      - uses: github/codeql-action/upload-sarif@v4
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: always() && hashFiles('trivy.sarif') != ''
         with:
           sarif_file: trivy.sarif
@@ -93,9 +102,13 @@ jobs:
   tflint:
     name: tflint (portal-platform)
     runs-on: ubuntu-latest
+    # Sends its findings to the repository's Security tab.
+    permissions:
+      contents: read
+      security-events: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: terraform-linters/setup-tflint@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
         with:
           tflint_version: latest
       - name: Init tflint plugins
@@ -104,7 +117,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Run tflint
         run: tflint --format sarif --chdir portal-platform > tflint-portal-platform.sarif || true
-      - uses: github/codeql-action/upload-sarif@v4
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: always() && hashFiles('tflint-portal-platform.sarif') != ''
         with:
           sarif_file: tflint-portal-platform.sarif
@@ -114,8 +127,8 @@ jobs:
     name: Validate Terraform (portal-platform)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: hashicorp/setup-terraform@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: 1.9.8
       - name: Terraform init (no backend)
@@ -150,18 +163,22 @@ jobs:
       group: ${{ github.ref == 'refs/heads/main' && 'portal-production' || format('portal-platform-plan-{0}', github.ref) }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    # The only job here that may sign in to Azure.
+    permissions:
+      contents: read
+      id-token: write
     defaults:
       run:
         working-directory: portal-platform
     env:
       TFVARS: env/prd.tfvars
     steps:
-      - uses: actions/checkout@v7
-      - uses: hashicorp/setup-terraform@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: 1.9.8
       - name: Azure login (OIDC)
-        uses: azure/login@v3
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
