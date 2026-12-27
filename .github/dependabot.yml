@@ -1,7 +1,12 @@
 version: 2
 
-# Everything targets dev, like any other change, and reaches main with the
-# next release.
+# These are the routine updates. They target dev, like any other change, and
+# reach main with the next release.
+#
+# Security fixes don't wait for these schedules. GitHub raises a pull request
+# as soon as it knows about a flaw, always into main, and ignores the settings
+# below because they target dev. That is switched on in the repository's
+# settings, not here. After merging one, bring dev up to date with main.
 updates:
   # GitHub Actions versions used in workflows. Keeps third-party actions
   # current so we get security fixes (and so any pinned action whose
@@ -71,6 +76,53 @@ updates:
     labels:
       - dependencies
       - terraform
+
+  - package-ecosystem: terraform
+    directory: /portal-platform
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "portal-platform"
+    labels:
+      - dependencies
+      - terraform
+
+  # Python packages for the portal. requirements.in has the ranges we accept
+  # and requirements.txt the exact versions; Dependabot updates both.
+  - package-ecosystem: pip
+    directory: /portal
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      portal-packages:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "portal"
+    labels:
+      - dependencies
+
+  # The portal's base image, fixed by digest in the Dockerfile. Checked every
+  # weekday because its operating system fixes only arrive this way. A new
+  # Python version needs a person, so only rebuilds of the current one.
+  - package-ecosystem: docker
+    directory: /portal
+    target-branch: dev
+    schedule:
+      interval: daily
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    commit-message:
+      prefix: "portal"
+    labels:
+      - dependencies
 
   # npm packages for the website. One grouped pull request a week, into
   # dev like any other change, so the build tests the updates together.
