@@ -55,12 +55,14 @@ Then open:
 | `app/report_web.py` | The report page, its PDF download, publishing and the activity view |
 | `app/activity.py` | Recording client sign-ins, page views and downloads |
 | `tests/` | The app run as different users; client isolation proved |
-| `requirements.txt` | Declaring dependencies; venv workflow |
+| `requirements.in` | Declaring dependencies as ranges; the file to edit |
+| `requirements.txt` | The exact versions and hashes, generated from `requirements.in` |
 
 ## Run the tests
 
 ```bash
-pip install -r requirements.txt -r requirements-dev.txt
+pip install -r requirements.txt
+pip install -r requirements-dev.txt
 pytest
 ```
 
